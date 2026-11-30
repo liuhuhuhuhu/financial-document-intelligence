@@ -13,9 +13,13 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 # 5. Copy application code into the container
 COPY main.py .
+COPY ingest.py .
+COPY retrieval.py .
 
 # 6. Document the application port
 EXPOSE 8000
 
 # 7. Start the FastAPI server
 CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+
+

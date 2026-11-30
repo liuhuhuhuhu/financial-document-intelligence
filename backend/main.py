@@ -20,3 +20,66 @@ def health_check():
         "status": "healthy",
         "service": "financial-document-intelligence"
     }
+
+
+from fastapi import HTTPException
+from pydantic import BaseModel, Field
+
+from retrieval import retrieve_evidence
+
+
+class SearchRequest(BaseModel):
+    query: str = Field(min_length=1)
+    top_k: int = Field(default=5, ge=1, le=20)
+
+
+@app.post("/search")
+def search_documents(request: SearchRequest):
+    try:
+        evidence = retrieve_evidence(
+            request.query,
+            request.top_k
+        )
+    except Exception as exc:
+        print(f"Retrieval error: {exc}")
+        raise HTTPException(
+            status_code=503,
+            detail="Retrieval service unavailable"
+        )
+
+    return {
+        "query": request.query,
+        "results": evidence,
+        "total_results": len(evidence)
+    }
+
+
+from fastapi import HTTPException
+from pydantic import BaseModel, Field
+from retrieval import retrieve_evidence
+
+
+class SearchRequest(BaseModel):
+    query: str = Field(min_length=1)
+    top_k: int = Field(default=5, ge=1, le=20)
+
+
+@app.post("/search")
+def search_documents(request: SearchRequest):
+    try:
+        evidence = retrieve_evidence(
+            request.query,
+            request.top_k
+        )
+    except Exception as exc:
+        print(f"Retrieval error: {exc}")
+        raise HTTPException(
+            status_code=503,
+            detail="Retrieval service unavailable"
+        )
+
+    return {
+        "query": request.query,
+        "results": evidence,
+        "total_results": len(evidence)
+    }

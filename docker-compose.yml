@@ -1,5 +1,6 @@
 
 services:
+  
   api:
     build:
       context: ./backend
@@ -7,14 +8,17 @@ services:
       - "8002:8000"
     depends_on:
       - chromadb
-
-  chromadb:
-    image: chromadb/chroma:1.3.5
-    volumes:
-      - chroma_data:/data
     environment:
-      IS_PERSISTENT: "TRUE"
-      PERSIST_DIRECTORY: /data
-
-volumes:
-  chroma_data:
+      CHROMA_HOST: chromadb
+      CHROMA_PORT: "8000"
+    volumes:
+      - ./backend:/app
+      - ./data:/app/data:ro
+    command:
+      - uvicorn
+      - main:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+      - --reload
