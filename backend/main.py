@@ -83,3 +83,35 @@ def search_documents(request: SearchRequest):
         "results": evidence,
         "total_results": len(evidence)
     }
+
+
+from rag import rag_answer
+
+
+class AskRequest(BaseModel):
+    question: str = Field(min_length=1)
+    top_k: int = Field(default=5, ge=1, le=10)
+
+
+@app.post("/ask")
+def ask_financial_question(request: AskRequest):
+    if not request.question.strip():
+        raise HTTPException(
+            status_code=422,
+            detail="Question cannot be blank"
+        )
+
+    try:
+        return rag_answer(
+            question=request.question,
+            top_k=request.top_k
+        )
+   
+    except Exception:
+        import traceback
+        traceback.print_exc()
+        raise HTTPException(
+            status_code=503,
+            detail="RAG service unavailable"
+        )
+

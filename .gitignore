@@ -221,3 +221,15 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Gemini API credentials
+.env.*
+!.env.example
+
+# Local model caches
+.huggingface/
+models_cache/
+
+# Local ChromaDB storage
+chroma_data/
+chroma_eval_data/
