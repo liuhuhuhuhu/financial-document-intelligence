@@ -115,3 +115,44 @@ def ask_financial_question(request: AskRequest):
             detail="RAG service unavailable"
         )
 
+
+from fastapi import Query
+from sec_xbrl import get_sec_metrics, METRIC_TAGS, PERIODS
+
+
+@app.get("/financial-metrics")
+def financial_metrics_endpoint(
+    company: str = Query(default="Apple"),
+    metric: str = Query(
+        default="research_and_development"
+    ),
+    year: int = Query(default=2025),
+):
+    if company != "Apple":
+        raise HTTPException(
+            status_code=400,
+            detail="Only Apple is currently supported"
+        )
+
+    if metric not in METRIC_TAGS:
+        raise HTTPException(
+            status_code=400,
+            detail="Unsupported financial metric"
+        )
+
+    if year not in PERIODS:
+        raise HTTPException(
+            status_code=400,
+            detail="Unsupported fiscal year"
+        )
+
+    try:
+        return get_sec_metrics(metric, year)
+    except Exception:
+        import traceback
+        traceback.print_exc()
+        raise HTTPException(
+            status_code=503,
+            detail="Financial data service unavailable"
+        )
+
