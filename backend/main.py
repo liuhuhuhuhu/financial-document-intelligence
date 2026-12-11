@@ -156,3 +156,34 @@ def financial_metrics_endpoint(
             detail="Financial data service unavailable"
         )
 
+
+from pydantic import BaseModel, Field
+from financial_analyst import generate_financial_analysis
+
+
+class FinancialAnalysisRequest(BaseModel):
+    metric: str = "research_and_development"
+    year: int = 2025
+    top_k: int = Field(default=5, ge=1, le=10)
+
+
+@app.post("/financial-analysis")
+def financial_analysis_endpoint(request: FinancialAnalysisRequest):
+    try:
+        return generate_financial_analysis(
+            metric=request.metric,
+            year=request.year,
+            top_k=request.top_k,
+        )
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=400,
+            detail=str(exc)
+        )
+    except Exception:
+        import traceback
+        traceback.print_exc()
+        raise HTTPException(
+            status_code=503,
+            detail="Financial analysis service unavailable"
+        )

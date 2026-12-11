@@ -116,3 +116,71 @@ Retrieved evidence:
             for e in evidence
         ]
     }
+
+
+def generate_with_gemini(prompt: str) -> str:
+    """Generate a response using the configured Gemini model."""
+
+    api_key = os.getenv("GEMINI_API_KEY")
+
+    if not api_key:
+        raise RuntimeError("GEMINI_API_KEY is not configured")
+
+    model = os.getenv("GEMINI_MODEL")
+
+    if not model:
+        raise RuntimeError("GEMINI_MODEL is not configured")
+
+    url = (
+        "https://generativelanguage.googleapis.com/"
+        f"v1beta/models/{model}:generateContent"
+    )
+
+    payload = {
+        "contents": [
+            {
+                "parts": [{"text": prompt}]
+            }
+        ]
+    }
+
+    request = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Content-Type": "application/json",
+            "x-goog-api-key": api_key,
+        },
+        method="POST",
+    )
+
+    try:
+        with urllib.request.urlopen(
+            request, timeout=90
+        ) as response:
+            output = json.load(response)
+
+    except urllib.error.HTTPError as exc:
+        raise RuntimeError(
+            f"Gemini API returned HTTP {exc.code}"
+        ) from exc
+
+    candidates = output.get("candidates", [])
+
+    if not candidates:
+        raise RuntimeError("Gemini returned no answer")
+
+    parts = candidates[0].get(
+        "content", {}
+    ).get("parts", [])
+
+    answer = "\n".join(
+        part["text"]
+        for part in parts
+        if "text" in part
+    )
+
+    if not answer.strip():
+        raise RuntimeError("Gemini returned empty text")
+
+    return answer
