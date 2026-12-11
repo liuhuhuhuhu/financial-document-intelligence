@@ -1,0 +1,20 @@
+
+[
+  {
+    "question_id": "Q08",
+    "question": "How much did Apple spend on R&D in FY2025?",
+    "answerable": true,
+    "metric": "research_and_development",
+    "fiscal_year": 2025,
+    "expected_value": 34550,
+    "unit": "USD millions",
+    "reference_chunk_id": "apple_2025_p27_c2"
+  },
+  {
+    "question_id": "Q10",
+    "question": "What will Apple's stock price be in 2030?",
+    "answerable": false,
+    "expected_behavior": "abstain",
+    "reason": "A future stock price cannot be established from the FY2025 Form 10-K."
+  }
+]
