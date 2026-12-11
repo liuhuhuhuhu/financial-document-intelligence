@@ -61,3 +61,57 @@ def score_numerical_accuracy(
         "expected_value": expected_value,
         "reason": "OK" if error <= tolerance else "Value mismatch",
     }
+
+
+def extract_all_usd_millions(answer: str):
+    """
+    Extract all USD monetary amounts, normalized to millions.
+    """
+    pattern = (
+        r"(?:\$|USD\s*)"
+        r"([\d,]+(?:\.\d+)?)"
+        r"\s*(billion|million)\b"
+    )
+
+    matches = re.findall(pattern, answer, re.IGNORECASE)
+
+    values = []
+    for raw_value, unit in matches:
+        value = float(raw_value.replace(",", ""))
+        if unit.lower() == "billion":
+            value *= 1000
+        values.append(value)
+
+    return values
+
+
+def score_numerical_accuracy_multi(
+    answer: str,
+    expected_value: float,
+    tolerance: float = 0.01,
+):
+    """
+    Check whether the expected amount appears among
+    all extracted monetary values.
+    """
+    extracted_values = extract_all_usd_millions(answer)
+
+    if not extracted_values:
+        return {
+            "passed": False,
+            "extracted_values": [],
+            "expected_value": expected_value,
+            "reason": "No supported monetary amounts found",
+        }
+
+    passed = any(
+        abs(value - expected_value) <= tolerance
+        for value in extracted_values
+    )
+
+    return {
+        "passed": passed,
+        "extracted_values": extracted_values,
+        "expected_value": expected_value,
+        "reason": "OK" if passed else "Value mismatch",
+    }
