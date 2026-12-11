@@ -30,9 +30,10 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r backend/requirements.txt
           python -m pip install pytest httpx
-
+          
       - name: Run automated tests
         env:
-          PYTHONPATH: backend
+          PYTHONPATH: backend:.
         run: |
           python -m pytest tests/ -v -p no:cacheprovider
+
